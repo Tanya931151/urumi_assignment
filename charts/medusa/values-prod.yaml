@@ -1,0 +1,34 @@
+# Production values for MedusaJS
+# Run: helm upgrade --install store-2 ./charts/medusa -f values-prod.yaml
+
+image:
+  tag: "latest"
+  pullPolicy: Always
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hostname: medusa.example.com # Replace with real domain
+
+persistence:
+  enabled: true
+  db:
+    size: 20Gi
+  redis:
+    size: 5Gi
+
+postgresql:
+  # In production, use external managed Postgres
+  # host: postgres.example.com
+  host: postgres

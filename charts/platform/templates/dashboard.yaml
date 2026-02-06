@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "platform.fullname" . }}-dashboard
+spec:
+  replicas: {{ .Values.dashboard.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ include "platform.name" . }}-dashboard
+  template:
+    metadata:
+      labels:
+        app: {{ include "platform.name" . }}-dashboard
+    spec:
+      containers:
+        - name: dashboard
+          image: "{{ .Values.dashboard.image.repository }}:{{ .Values.dashboard.image.tag }}"
+          imagePullPolicy: {{ .Values.dashboard.image.pullPolicy }}
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "platform.fullname" . }}-dashboard
+spec:
+  type: {{ .Values.dashboard.service.type }}
+  ports:
+    - port: {{ .Values.dashboard.service.port }}
+      targetPort: 80
+  selector:
+    app: {{ include "platform.name" . }}-dashboard
+---
+{{- if .Values.dashboard.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "platform.fullname" . }}-dashboard
+spec:
+  ingressClassName: {{ .Values.dashboard.ingress.className }}
+  rules:
+    - host: {{ .Values.dashboard.ingress.hostname | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "platform.fullname" . }}-dashboard
+                port:
+                  number: {{ .Values.dashboard.service.port }}
+{{- end }}

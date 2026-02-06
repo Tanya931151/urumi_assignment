@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "woocommerce.fullname" . }}-mariadb
+spec:
+  selector:
+    matchLabels:
+      app: {{ include "woocommerce.name" . }}-mariadb
+  template:
+    metadata:
+      labels:
+        app: {{ include "woocommerce.name" . }}-mariadb
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:10.6
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              value: {{ .Values.mariadb.auth.rootPassword }}
+            - name: MARIADB_DATABASE
+              value: {{ .Values.mariadb.auth.database }}
+            - name: MARIADB_USER
+              value: {{ .Values.mariadb.auth.username }}
+            - name: MARIADB_PASSWORD
+              value: {{ .Values.mariadb.auth.password }}
+          ports:
+            - containerPort: 3306
+              name: mysql
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: {{ include "woocommerce.fullname" . }}-db-pvc
+          livenessProbe:
+            tcpSocket:
+              port: mysql
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/mysql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb
+spec:
+  ports:
+    - port: 3306
+  selector:
+    app: {{ include "woocommerce.name" . }}-mariadb

@@ -1,0 +1,39 @@
+# Production values for WooCommerce
+# Run: helm upgrade --install store-1 ./charts/woocommerce -f values-prod.yaml
+
+image:
+  tag: "6.4.3" # Specific stable version for prod
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hostname: woocommerce.example.com # Replace with real domain
+
+persistence:
+  enabled: true
+  wordpress:
+    size: 10Gi # Scaled storage
+  db:
+    size: 5Gi
+
+mysql:
+  # In production, you might point to a managed DB (RDS/Cloud SQL)
+  # host: rds-instance.amazonaws.com
+  host: mariadb

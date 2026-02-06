@@ -1,0 +1,42 @@
+replicaCount: 1
+
+image:
+  repository: medusajs/medusa
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 9000
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 200m
+    memory: 512Mi
+
+persistence:
+  enabled: true
+  db:
+    size: 1Gi
+  redis:
+    size: 512Mi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: nginx
+  hostname: medusa.local
+
+postgresql:
+  host: postgres
+  port: 5432
+  database: medusa
+  user: medusa
+  password: medusa_password
+
+redis:
+  url: redis://redis:6379
